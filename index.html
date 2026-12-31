@@ -2186,6 +2186,12 @@
       40% { opacity: 0.55; }
       100% { transform: translateY(-26px) translateX(6px) scaleX(1.4); opacity: 0; }
     }
+    .corner-mug.sip-boost .steam-wisp {
+      opacity: 0.92;
+      filter: blur(1.5px);
+      transform: translateY(-18px) scale(1.35);
+      transition: transform 0.45s ease, opacity 0.45s ease;
+    }
 
     .corner-ornament {
       right: 3%;
@@ -3696,7 +3702,8 @@
       cursor: default;
     }
     html[data-theme="day"] .corner-signature {
-      color: #e9cfa0;
+      color: #f5deb0;
+      text-shadow: 0 1px 5px rgba(28, 15, 8, 0.82);
     }
     .corner-signature:hover,
     .corner-signature:active {
@@ -3713,7 +3720,7 @@
         display: none !important;
       }
       .file-protocol-bar,
-      .view-switch-pill,
+      .camera-nav-pill,
       .danmaku-item,
       .modal-backdrop,
       .lightbox-backdrop {
@@ -3800,8 +3807,8 @@
         max-width: 82px;
       }
       .desk-snacks-prop {
-        left: 45%;
-        top: 57.5%;
+        left: 44%;
+        top: 58.5%;
         right: auto;
         bottom: auto;
         width: 18vw;
@@ -3846,6 +3853,16 @@
         left: 0;
         transform-origin: left center;
       }
+      .page-turn-overlay.turn-prev {
+        left: 0;
+        transform-origin: left center;
+        animation: flipPagePrevMobile 0.52s cubic-bezier(0.24, 0.9, 0.32, 1) forwards;
+      }
+      @keyframes flipPagePrevMobile {
+        0% { opacity: 0.95; transform: rotateY(-155deg); background: linear-gradient(90deg, #d8c7a8, #fbf5e8); }
+        55% { opacity: 1; box-shadow: 18px 0 36px rgba(24, 12, 4, 0.38); }
+        100% { opacity: 0; transform: rotateY(0deg); background: linear-gradient(90deg, #dfd0b4, #fbf5e8); }
+      }
       .newyear-scroll-banner {
         height: 40px;
       }
@@ -3857,7 +3874,7 @@
       /* 3. 中下两翼：左黑胶机，右黄铜台灯 + 小日历错层无遮挡 */
       .vinyl-player {
         left: 3%;
-        top: 53.5%;
+        top: 54.8%;
         width: 37vw;
         max-width: 148px;
       }
@@ -3870,7 +3887,7 @@
       .lamp-mode-tag { display: none; }
       .flip-calendar {
         right: 4%;
-        top: 54.5%;
+        top: 55.2%;
         width: 25vw;
         max-width: 100px;
       }
@@ -3921,7 +3938,7 @@
         gap: 8px;
       }
       .mini-candle,
-      .red-tassel {
+      .red-knot-tassel {
         transform: scale(0.82);
       }
       .free-album-tome {
@@ -4070,7 +4087,7 @@
         <div class="shelf-topbar">
           <div class="shelf-heading-group">
             <h2 class="shelf-main-title">2026 · 拾光回忆书架</h2>
-            <span class="shelf-count-badge" id="shelfTotalBadge">年度定格 · 180 帧</span>
+            <span class="shelf-count-badge" id="shelfTotalBadge">年度定格 · 181 帧</span>
           </div>
           <button class="random-memory-btn" id="btnRandomMemory" type="button">
             随机翻开一张 2026 记忆 🎲
@@ -4717,7 +4734,7 @@
           date: "2026-11-25",
           tag: "学习",
           title: "六十公里阳光跑与深夜书桌",
-          note: "从春天跑到深秋的 30 次打卡终于解放，年底和电工、实验、代码死磕的每一个凌晨也都熬过来了。"
+          note: "从春天跑到深秋的 30 次打卡终于解放，年底和期末考试、实验、代码死磕的每一个凌晨也都熬过来了。"
         },
         {
           src: "assets/generated/free_sample_03.webp",
@@ -4790,6 +4807,12 @@
        DOM 引用与初始化配置绑定
        ======================================================================== */
     const $ = (id) => document.getElementById(id);
+
+    function resolveAssetUrl(src) {
+      if (!src) return "";
+      if (/^(?:data:|blob:|https?:|\.?\/)/.test(src)) return src;
+      return "./" + src;
+    }
 
     function applyStaticConfig() {
       document.title = CONFIG.PAGE_TITLE;
@@ -5091,12 +5114,19 @@
     function spawnBurstAt(cx, cy, forcedShape) {
       const shapes = ["willow", "double", "heart", "star", "crackle"];
       const shape = forcedShape || shapes[Math.floor(Math.random() * shapes.length)];
-      const palettes = [
-        ["#fff5cc", "#f6cf65", "#e89a38"],   // 香槟鎏金
-        ["#ffd4c4", "#f25f52", "#f9d678"],   // 新春朱砂金
-        ["#cce8ff", "#fff0ba", "#f5a8d4"],   // 冰蓝樱粉金
-        ["#ffe8a6", "#ff8d6b", "#a9e4d7"]    // 跨年彩锦
-      ];
+      const isDay = state.theme === "day";
+      const palettes = isDay
+        ? [
+            ["#c92a2a", "#d97706", "#9c36b5"],
+            ["#b82020", "#e67700", "#1c7ed6"],
+            ["#d6336c", "#c92a2a", "#0ca678"]
+          ]
+        : [
+            ["#fff5cc", "#f6cf65", "#e89a38"],   // 香槟鎏金
+            ["#ffd4c4", "#f25f52", "#f9d678"],   // 新春朱砂金
+            ["#cce8ff", "#fff0ba", "#f5a8d4"],   // 冰蓝樱粉金
+            ["#ffe8a6", "#ff8d6b", "#a9e4d7"]    // 跨年彩锦
+          ];
       const colors = palettes[Math.floor(Math.random() * palettes.length)];
       const particles = [];
 
@@ -5335,8 +5365,15 @@
       }
     });
 
+    $("cornerMug").addEventListener("click", () => {
+      const mug = $("cornerMug");
+      mug.classList.add("sip-boost");
+      setTimeout(() => mug.classList.remove("sip-boost"), 650);
+      launchFirework(0.18, 0.34, true);
+    });
+
     $("cornerOrnament").addEventListener("click", () => {
-      launchFirework(0.8, 0.32);
+      launchFirework(0.8, 0.32, true);
     });
 
     // 新增桌搭交互：客制化机械键盘、无线鼠标、精装叠书、手写物理化学活页笔记草稿叠
@@ -5367,9 +5404,9 @@
       const i0 = state.noteTopIdx % n;
       const i1 = (state.noteTopIdx + 1) % n;
       const i2 = (state.noteTopIdx + 2) % n;
-      $("noteCardTop").querySelector("img").src = "./" + notes[i0].src;
-      $("noteCardMid").querySelector("img").src = "./" + notes[i1].src;
-      $("noteCardBack").querySelector("img").src = "./" + notes[i2].src;
+      $("noteCardTop").querySelector("img").src = resolveAssetUrl(notes[i0].src);
+      $("noteCardMid").querySelector("img").src = resolveAssetUrl(notes[i1].src);
+      $("noteCardBack").querySelector("img").src = resolveAssetUrl(notes[i2].src);
     }
 
     // 笔记保持干净不写文字备注，点击直接流畅放大查看全部 6 页手写笔记，并悄悄轮换桌面顶层页
@@ -5435,13 +5472,13 @@
         if (mobile) {
           return {
             w, h, mobile,
-            dsZone: { xMin: w * 0.16, xMax: w * 0.38, yMin: h * 0.50, yMax: h * 0.545 },
-            gmZone: { xMin: w * 0.62, xMax: w * 0.85, yMin: h * 0.50, yMax: h * 0.545 },
+            dsZone: { xMin: w * 0.16, xMax: w * 0.38, yMin: h * 0.495, yMax: h * 0.528 },
+            gmZone: { xMin: w * 0.62, xMax: w * 0.85, yMin: h * 0.495, yMax: h * 0.528 },
             centerX: w * 0.5,
-            showFootY: h * 0.532,
+            showFootY: h * 0.518,
             gatherOffset: 24,
-            unrollHalfSpan: Math.min(126, w * 0.31),
-            mascotHandOffsetY: 46,
+            unrollHalfSpan: Math.min(124, w * 0.305),
+            mascotHandOffsetY: 42,
             walkSpeed: 74
           };
         }
@@ -5775,8 +5812,8 @@
 
           if (rk.trail.length > 1) {
             fwCtx.save();
-            fwCtx.strokeStyle = "#ffe6a3";
-            fwCtx.globalAlpha = 0.72;
+            fwCtx.strokeStyle = state.theme === "day" ? "#c92a2a" : "#ffe6a3";
+            fwCtx.globalAlpha = 0.76;
             fwCtx.lineWidth = 2;
             fwCtx.lineCap = "round";
             fwCtx.beginPath();
@@ -6228,7 +6265,7 @@
             <span class="photo-corner bl"></span>
             <span class="photo-corner br"></span>
             <div class="mounted-img-box">
-              <img src="./${p.src}" alt="${mTitle} 记忆照片" loading="lazy" decoding="async" />
+              <img src="${resolveAssetUrl(p.src)}" alt="${mTitle} 记忆照片" loading="lazy" decoding="async" />
               ${tallBadge}
             </div>
             <div class="mounted-handnote">
@@ -6570,6 +6607,10 @@
         img.style.opacity = "0.4";
       }
 
+      const hasMulti = list.length > 1;
+      $("btnLbPrev").style.display = hasMulti ? "" : "none";
+      $("btnLbNext").style.display = hasMulti ? "" : "none";
+
       img.onload = () => {
         if (img.naturalHeight > img.naturalWidth * 2.35) {
           stage.classList.add("tall-mode");
@@ -6580,7 +6621,12 @@
           img.style.opacity = "1";
         });
       };
-      img.src = `./${item.src}`;
+      img.onerror = () => {
+        img.style.transition = "opacity 0.2s ease";
+        img.style.transform = "none";
+        img.style.opacity = "1";
+      };
+      img.src = resolveAssetUrl(item.src);
 
       const prefix = item._monthTitle || lightboxContextLabel;
       $("lightboxCounter").textContent = `${prefix ? prefix + " · " : ""}${state.lightboxIdx + 1} / ${list.length}`;
@@ -6613,11 +6659,12 @@
       }
     }, { passive: true });
     $("lightboxModal").addEventListener("touchend", (e) => {
-      if (lbTouchX === null) return;
+      if (lbTouchX === null || state.lightboxList.length <= 1) return;
       const dx = e.changedTouches[0].clientX - lbTouchX;
       const dy = e.changedTouches[0].clientY - lbTouchY;
       lbTouchX = null;
-      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+      const ratioReq = $("lightboxStage").classList.contains("tall-mode") ? 2.25 : 1.75;
+      if (Math.abs(dx) > 56 && Math.abs(dx) > Math.abs(dy) * ratioReq) {
         state.lightboxIdx += dx < 0 ? 1 : -1;
         updateLightboxView();
       }
@@ -6656,15 +6703,37 @@
         .replace(/"/g, "&quot;");
     }
 
+    // 支持所有自定义 role="button" 桌面与书架元素的 Enter / Space 无障碍键盘触发
+    document.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" && e.key !== " ") return;
+      const el = e.target;
+      if (!el || el.tagName === "BUTTON" || el.tagName === "INPUT" || el.tagName === "TEXTAREA") return;
+      if (el.id === "flipCalendar" || el.id === "introCurtain") return;
+      if (el.getAttribute && el.getAttribute("role") === "button") {
+        e.preventDefault();
+        el.click();
+      }
+    });
+
     /* ========================================================================
        启动入口
        ======================================================================== */
+    let lastViewportW = window.innerWidth;
     window.addEventListener("resize", () => {
+      const curW = window.innerWidth;
+      const activeTag = document.activeElement ? document.activeElement.tagName : "";
+      const isTyping = activeTag === "INPUT" || activeTag === "TEXTAREA";
+      // 手机软键盘弹起仅改变高度且宽度未变时，不重置后台画布与人偶坐标
+      if (isTyping && Math.abs(curW - lastViewportW) < 12) return;
+      const widthChanged = Math.abs(curW - lastViewportW) >= 12;
+      lastViewportW = curW;
       resizeCanvases();
-      mascotDirector.resetPositions();
-      if (state.monthModalOpen) {
-        rebuildMonthSpreads();
-        renderCurrentSpread();
+      if (widthChanged) {
+        mascotDirector.resetPositions();
+        if (state.monthModalOpen) {
+          rebuildMonthSpreads();
+          renderCurrentSpread();
+        }
       }
     });
 
