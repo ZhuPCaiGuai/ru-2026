@@ -101,7 +101,6 @@
     html, body {
       width: 100%;
       height: 100%;
-      height: 100dvh;
       overflow: hidden;
       background: #140d0b;
       color: var(--text-primary);
@@ -190,12 +189,12 @@
       justify-content: center;
       perspective: 1400px;
       background:
-        radial-gradient(circle at 50% 48%, rgba(72, 34, 20, 0.72) 0%, rgba(22, 14, 11, 0.94) 68%, rgba(12, 8, 6, 0.98) 100%);
-      backdrop-filter: blur(18px);
-      -webkit-backdrop-filter: blur(18px);
+        radial-gradient(circle at 50% 48%, rgba(72, 34, 20, 0.94) 0%, rgba(22, 14, 11, 0.98) 68%, rgba(12, 8, 6, 1) 100%);
       cursor: pointer;
+      touch-action: manipulation;
+      -webkit-tap-highlight-color: transparent;
       overflow: hidden;
-      transition: opacity 0.65s ease 0.58s, visibility 0.65s ease 0.58s;
+      transition: opacity 0.55s ease 0.45s, visibility 0.55s ease 0.45s;
     }
     /* 复古深棕金边信封主体盒 */
     .intro-envelope-box {
@@ -441,31 +440,31 @@
     }
 
     /* ================================================================
-       四、200dvh 双视角平滑运镜舞台
+       四、双视角平滑运镜舞台（全兼容百分比视口：彻底兼容微信 X5 / iOS / Android）
        ================================================================ */
     .viewport {
       position: fixed;
       inset: 0;
-      width: 100vw;
-      height: 100dvh;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
     }
     .stage {
       position: relative;
       width: 100%;
-      height: 200dvh;
-      transform: translateY(-100dvh); /* 默认停在下方：跨年书桌视角 */
-      transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+      height: 200%;
+      transform: translate3d(0, -50%, 0); /* 默认严格停在下方：跨年书桌视角 */
+      transition: transform 0.78s cubic-bezier(0.22, 1, 0.36, 1);
       will-change: transform;
     }
     .stage.view-shelf {
-      transform: translateY(0);
+      transform: translate3d(0, 0, 0); /* 抬头：新年回忆书架视角 */
     }
 
     .scene {
       position: relative;
       width: 100%;
-      height: 100dvh;
+      height: 50%;
       overflow: hidden;
     }
 
@@ -1179,6 +1178,7 @@
        ================================================================ */
     .wishes-modal-shell {
       width: min(1020px, 95vw);
+      height: min(86vh, 760px);
       height: min(86dvh, 760px);
       background: linear-gradient(180deg, #271211 0%, #170b0a 100%);
       color: #f9ebd2;
@@ -2731,6 +2731,7 @@
     .letter-modal-paper {
       position: relative;
       width: min(640px, 94vw);
+      max-height: 86vh;
       max-height: 86dvh;
       background:
         radial-gradient(circle at 12% 10%, rgba(255, 246, 224, 0.7), transparent 55%),
@@ -2880,6 +2881,7 @@
        ================================================================ */
     .album-modal-shell {
       width: min(1060px, 95vw);
+      height: min(88vh, 820px);
       height: min(88dvh, 820px);
       background: linear-gradient(180deg, #faf4e8 0%, #efe4d0 100%);
       color: var(--ink-dark);
@@ -2900,6 +2902,7 @@
     .photobook-casing {
       position: relative;
       width: min(1100px, 96vw);
+      height: min(89vh, 790px);
       height: min(89dvh, 790px);
       perspective: 2000px;
       display: flex;
@@ -3634,6 +3637,7 @@
     }
     .lightbox-img {
       max-width: min(90vw, 1080px);
+      max-height: 78vh;
       max-height: 78dvh;
       width: auto;
       height: auto;
@@ -3703,6 +3707,36 @@
        十、手机竖屏（375px ~ 430px 及 <= 820px）精细无重叠响应式适配
        ================================================================ */
     @media (max-width: 820px) {
+      /* 手机端深度性能护航：移除高耗 GPU 全屏噪点、浮尘画布与实时毛玻璃模糊 */
+      .grain-overlay,
+      #ambientDustCanvas {
+        display: none !important;
+      }
+      .file-protocol-bar,
+      .view-switch-pill,
+      .danmaku-item,
+      .modal-backdrop,
+      .lightbox-backdrop {
+        backdrop-filter: none !important;
+        -webkit-backdrop-filter: none !important;
+      }
+      .modal-backdrop {
+        background: rgba(12, 8, 6, 0.86);
+      }
+      .lightbox-backdrop {
+        background: rgba(8, 6, 5, 0.95);
+      }
+      .intro-envelope-flap,
+      .wax-seal-btn,
+      .desk-books-prop img,
+      .desk-headphones-prop img,
+      .desk-snacks-prop img,
+      .desk-penholder-prop img,
+      .corner-mug img,
+      .corner-ornament img,
+      .mascot-sprite {
+        filter: none !important;
+      }
       .window-bay {
         width: 92vw;
         height: 20%;
@@ -4535,8 +4569,8 @@
   <!-- 右下角固定专属烫金落款 -->
   <div class="corner-signature" id="cornerSignature">Crafted by Ru · 2026</div>
 
-  <!-- 背景音乐播放器 -->
-  <audio id="bgmAudio" src="./audio/bgm.mp3" preload="auto" loop></audio>
+  <!-- 背景音乐播放器（按需加载，避免首屏抢占手机带宽） -->
+  <audio id="bgmAudio" src="./audio/bgm.mp3" preload="none" loop></audio>
   <script>
     /* ========================================================================
        顶部集中配置区 CONFIG（修改文案、音乐、台词、横幅间隔只需改这里）
@@ -4883,7 +4917,11 @@
       setTimeout(() => {
         curtain.classList.add("opening");
         launchFirework(0.5, 0.36);
-      }, 660);
+      }, 540);
+      // 动画结束后彻底移除入场层合成负担
+      setTimeout(() => {
+        curtain.style.display = "none";
+      }, 1650);
       // 书桌展露约 4.5 秒后触发第一场小人偶拉横幅欢迎演出
       mascotDirector.scheduleNextShow(5.0);
     }
@@ -4999,8 +5037,10 @@
     const fireworks = [];
     const dustMotes = [];
 
+    const IS_MOBILE_PERF = window.matchMedia && window.matchMedia("(max-width: 820px), (pointer: coarse)").matches;
+
     function resizeCanvases() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = IS_MOBILE_PERF ? 1 : Math.min(window.devicePixelRatio || 1, 2);
       const bayEl = $("windowBay");
       // 使用不含 border 的 clientWidth / clientHeight，彻底根除右边缘与底边缘残留条纹 bug
       const bayW = Math.max(1, bayEl.clientWidth);
@@ -5009,13 +5049,15 @@
       fwCanvas.height = Math.max(1, Math.round(bayH * dpr));
       fwCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      dustCanvas.width = Math.round(window.innerWidth * dpr);
-      dustCanvas.height = Math.round(window.innerHeight * dpr);
-      dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (!IS_MOBILE_PERF) {
+        dustCanvas.width = Math.round(window.innerWidth * dpr);
+        dustCanvas.height = Math.round(window.innerHeight * dpr);
+        dustCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
 
       // 重新分布静态微星
       stars.length = 0;
-      const starCount = Math.min(48, Math.floor(bayW / 18));
+      const starCount = IS_MOBILE_PERF ? 16 : Math.min(48, Math.floor(bayW / 18));
       for (let i = 0; i < starCount; i++) {
         stars.push({
           x: Math.random() * bayW,
@@ -5682,12 +5724,20 @@
       const dt = Math.min(0.05, (now - lastFrameTs) / 1000);
       lastFrameTs = now;
 
-      // 1. 书桌视角下更新小人偶与窗外烟花
-      mascotDirector.update(dt);
+      // 未破封、页面隐藏或处于弹窗/书架视角时暂停重绘，大幅降低手机发热卡顿
+      if (!state.introOpened || document.hidden) {
+        requestAnimationFrame(mainTick);
+        return;
+      }
+
+      // 1. 书桌视角且无弹窗遮挡时更新小人偶与窗外烟花
+      if (state.currentView === "desk" && !isModalLocked()) {
+        mascotDirector.update(dt);
+      }
 
       const bayW = $("windowBay").clientWidth;
       const bayH = $("windowBay").clientHeight;
-      if (bayW > 0 && bayH > 0) {
+      if (state.currentView === "desk" && !isModalLocked() && bayW > 0 && bayH > 0) {
         // 重置矩阵清空整块物理画布缓冲区，100% 杜绝边缘任何像素残留
         fwCtx.save();
         fwCtx.setTransform(1, 0, 0, 1, 0, 0);
@@ -5829,23 +5879,25 @@
         }
       }
 
-      // 2. 绘制极轻柔金色悬浮微粒
-      dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
-      const dustAlphaScale = state.theme === "night" ? 1 : 0.45;
-      for (const m of dustMotes) {
-        m.x += m.vx;
-        m.y += m.vy;
-        if (m.y < -10) {
-          m.y = window.innerHeight + 10;
-          m.x = Math.random() * window.innerWidth;
-        }
-        if (m.x < -10) m.x = window.innerWidth + 10;
-        if (m.x > window.innerWidth + 10) m.x = -10;
+      // 2. 桌面端绘制极轻柔金色悬浮微粒（手机端直接跳过全屏 Canvas 重绘保 60fps）
+      if (!IS_MOBILE_PERF) {
+        dustCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        const dustAlphaScale = state.theme === "night" ? 1 : 0.45;
+        for (const m of dustMotes) {
+          m.x += m.vx;
+          m.y += m.vy;
+          if (m.y < -10) {
+            m.y = window.innerHeight + 10;
+            m.x = Math.random() * window.innerWidth;
+          }
+          if (m.x < -10) m.x = window.innerWidth + 10;
+          if (m.x > window.innerWidth + 10) m.x = -10;
 
-        dustCtx.fillStyle = `rgba(241, 212, 132, ${(m.alpha * dustAlphaScale).toFixed(3)})`;
-        dustCtx.beginPath();
-        dustCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
-        dustCtx.fill();
+          dustCtx.fillStyle = `rgba(241, 212, 132, ${(m.alpha * dustAlphaScale).toFixed(3)})`;
+          dustCtx.beginPath();
+          dustCtx.arc(m.x, m.y, m.r, 0, Math.PI * 2);
+          dustCtx.fill();
+        }
       }
 
       requestAnimationFrame(mainTick);
