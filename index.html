@@ -2908,74 +2908,37 @@
     .photobook-casing {
       position: relative;
       width: min(1100px, 96vw);
-      height: min(89vh, 790px);
-      height: min(89dvh, 790px);
-      perspective: 2000px;
+      height: min(90vh, 810px);
+      height: min(90dvh, 810px);
       display: flex;
       flex-direction: column;
-      transform: translateY(22px) scale(0.92);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      transform: translateY(22px) scale(0.94);
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
     }
     .modal-backdrop.open .photobook-casing {
       transform: translateY(0) scale(1);
     }
-    /* 开书瞬间：精装硬壳封面绕左轴 3D 掀开仪式层 */
-    .book-opening-cover {
-      position: absolute;
-      inset: 52px 8px 8px 50%;
-      left: 8px;
-      right: 50%;
-      z-index: 35;
-      border-radius: 10px 4px 4px 10px;
-      background: var(--opening-cover-bg, linear-gradient(135deg, #6e1d22, #3f0e11));
-      border: 2px solid #dfb960;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.72);
-      transform-origin: right center;
-      pointer-events: none;
-      opacity: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: #fff0c4;
-      font-size: 24px;
-      letter-spacing: 0.18em;
-    }
-    .photobook-casing.unfolding .book-opening-cover {
-      animation: coverUnfold3D 0.78s cubic-bezier(0.24, 1, 0.36, 1) forwards;
-    }
-    @keyframes coverUnfold3D {
-      0% {
-        opacity: 1;
-        left: 25%;
-        right: 25%;
-        transform-origin: left center;
-        transform: rotateY(0deg) scale(0.96);
-      }
-      65% {
-        opacity: 1;
-      }
-      100% {
-        opacity: 0;
-        left: 25%;
-        right: 25%;
-        transform-origin: left center;
-        transform: rotateY(-155deg) scale(1);
-      }
-    }
 
-    /* 照片簿顶部操控铭牌条 */
+    /* 照片簿顶部操控铭牌条（含分类筛选胶囊，独立于实体硬壳书上方） */
     .photobook-toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: 9px 16px 10px;
+      margin-bottom: 10px;
+      border-radius: 12px;
+      background: rgba(34, 21, 15, 0.92);
+      border: 1px solid rgba(212, 175, 55, 0.45);
+      color: #f6e7c8;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+      z-index: 40;
+    }
+    .pb-toolbar-top {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 16px;
-      margin-bottom: 8px;
-      border-radius: 12px;
-      background: rgba(34, 21, 15, 0.9);
-      border: 1px solid rgba(212, 175, 55, 0.45);
-      color: #f6e7c8;
-      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.45);
       flex-wrap: wrap;
     }
     .pb-title-wrap {
@@ -2985,7 +2948,7 @@
       flex-wrap: wrap;
     }
     .pb-title-cn {
-      font-size: clamp(18px, 2vw, 23px);
+      font-size: clamp(18px, 2vw, 22px);
       font-weight: 700;
       color: #fff0ca;
       letter-spacing: 0.08em;
@@ -3030,46 +2993,189 @@
       background: rgba(168, 36, 36, 0.75);
       transform: rotate(90deg);
     }
-
-    /* 皮革封底硬壳包边 + 层叠厚书页切口 + 双页摊开棉纸内页 */
-    .photobook-leather-board {
-      position: relative;
-      flex: 1;
-      min-height: 0;
-      border-radius: 12px;
-      padding: 12px 16px 14px;
-      background:
-        radial-gradient(circle at 50% 50%, #4b241b, #2a130e 85%);
-      border: 2px solid #8c6530;
-      box-shadow:
-        0 28px 68px rgba(0, 0, 0, 0.75),
-        inset 0 0 18px rgba(0, 0, 0, 0.65);
-      display: flex;
-      flex-direction: column;
-    }
-    /* 顶部分类胶囊细栏（嵌在书本上口） */
     .pb-filter-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 0 6px 9px;
+      border-top: 1px solid rgba(212, 175, 55, 0.18);
+      padding-top: 6px;
     }
 
-    /* 摊开的实体双页书芯（含两侧纸张厚度阶梯边） */
+    /* ================================================================
+       真 3D 俯视实体相册舞台（零 overflow:hidden 截断，微倾平摊桌面，0 穿模！）
+       ================================================================ */
+    .photobook-board-stage {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      perspective: 1320px;
+      perspective-origin: 50% 28%;
+      z-index: 10;
+    }
+    .photobook-desk-tilt {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform: rotateX(5.5deg);
+      transform-origin: 50% 55%;
+      transform-style: preserve-3d;
+    }
+
+    /* 皮革封底硬壳包边 + 层叠厚书页切口 + 双页摊开棉纸内页 */
+    .photobook-leather-board {
+      position: absolute;
+      inset: 0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      background:
+        radial-gradient(circle at 50% 50%, #4e251c, #27110c 86%);
+      border: 2px solid #8e6731;
+      box-shadow:
+        0 30px 64px rgba(0, 0, 0, 0.78),
+        0 6px 0 #1c0b08,
+        inset 0 0 18px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      transform-style: preserve-3d;
+    }
+    /* 开书动画期间：左半本尚未落定前先隐藏左半侧静态底座，由 3D 封面背面带着左封底与 P.01 真实翻落压底，100% 零穿模 */
+    .photobook-casing.unfolding .photobook-leather-board {
+      clip-path: inset(-50px -50px -50px 50%);
+    }
+
+    /* 开书瞬间：右半本双面 3D 精装硬壳封面绕中缝 180° 掀开并平铺压到左书芯最底下 */
+    .book-opening-cover {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 50%;
+      z-index: 30;
+      transform-origin: left center;
+      transform-style: preserve-3d;
+      pointer-events: none;
+      display: none;
+      will-change: transform;
+    }
+    .photobook-casing.unfolding .book-opening-cover {
+      display: block;
+      animation: coverUnfoldToBottom3D 0.88s cubic-bezier(0.26, 0.08, 0.22, 1) forwards;
+    }
+    @keyframes coverUnfoldToBottom3D {
+      0% {
+        transform: translate3d(0, 0, 3px) rotateY(0deg);
+      }
+      48% {
+        transform: translate3d(0, 0, 5px) rotateY(-90deg);
+      }
+      92% {
+        transform: translate3d(0, 0, 1px) rotateY(-180deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 0px) rotateY(-180deg);
+      }
+    }
+    .opening-cover-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    /* 硬壳封面正面：皮革压槽 + 烫金花边 + 月份典藏铭牌 */
+    .opening-cover-front {
+      transform: rotateY(0deg) translateZ(1px);
+      border-radius: 3px 12px 12px 3px;
+      background:
+        linear-gradient(90deg, rgba(0,0,0,0.45) 0px, rgba(255,240,200,0.16) 6px, rgba(0,0,0,0.32) 11px, transparent 20px),
+        var(--opening-cover-bg, linear-gradient(135deg, #6e1d22, #3f0e11));
+      border: 2px solid #cfa54a;
+      box-shadow:
+        12px 24px 48px rgba(0, 0, 0, 0.68),
+        inset 0 0 24px rgba(0, 0, 0, 0.48);
+      padding: 18px 20px 18px 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cover-gold-frame {
+      width: 100%;
+      height: 100%;
+      border: 1.5px solid rgba(242, 212, 132, 0.62);
+      border-radius: 4px;
+      box-shadow: inset 0 0 0 4px rgba(0, 0, 0, 0.18), inset 0 0 0 5px rgba(242, 212, 132, 0.28);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      text-align: center;
+      padding: 16px;
+    }
+    .cover-kicker {
+      font-family: var(--font-sans);
+      font-size: 10.5px;
+      letter-spacing: 0.28em;
+      color: rgba(248, 226, 166, 0.8);
+    }
+    .cover-main-title {
+      font-size: clamp(21px, 2.3vw, 28px);
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      color: #fff2cc;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
+    }
+    .cover-ornament {
+      font-size: 12px;
+      letter-spacing: 0.2em;
+      color: rgba(242, 212, 132, 0.78);
+    }
+    /* 硬壳封面背面：翻平到 -180deg 后直接垫在最底下的左硬壳皮革封底 + 压在封底上的 P.01 左书页（与静态左半本 1:1 像素对齐！） */
+    .opening-cover-back {
+      transform: rotateY(180deg) translateZ(1px);
+      border-radius: 12px 2px 2px 12px;
+      padding: 11px 0 11px 14px;
+      background: radial-gradient(circle at 100% 50%, #4e251c, #27110c 86%);
+      border: 2px solid #8e6731;
+      border-right: none;
+      box-shadow: -14px 24px 48px rgba(0, 0, 0, 0.65), inset 0 0 16px rgba(0, 0, 0, 0.58);
+      display: flex;
+    }
+    .cover-back-block {
+      width: 100%;
+      height: 100%;
+      background: #e6d7be;
+      border-radius: 6px 0 0 6px;
+      padding: 3px 0 6px 7px;
+      box-shadow: inset 4px 0 0 #dfd0b6;
+      display: flex;
+    }
+    .cover-back-page {
+      width: 100%;
+      height: 100%;
+      background:
+        radial-gradient(circle at 44% 25%, rgba(255, 251, 240, 0.8), transparent 60%),
+        linear-gradient(90deg, #f5ebd8 0%, #fbf5e8 92%, #dfd0b5 99.2%, #cbb899 100%);
+      border-radius: 4px 0 0 4px;
+    }
+
+    /* 摊开的实体双页书芯（含两侧纸张厚度阶梯边；严禁 overflow:hidden 以保留真 3D 扇形透视！） */
     .photobook-spread-wrap {
       position: relative;
       flex: 1;
       min-height: 0;
       border-radius: 6px;
       background: #e6d7be;
-      padding: 3px 7px 5px;
+      padding: 3px 7px 6px;
       box-shadow:
         inset 4px 0 0 #dfd0b6,
         inset -4px 0 0 #dfd0b6,
-        0 10px 24px rgba(0, 0, 0, 0.45);
-      perspective: 1800px;
-      overflow: hidden;
+        inset 0 -3px 0 #d3c2a4,
+        0 10px 24px rgba(0, 0, 0, 0.48);
+      perspective: 1120px;
+      perspective-origin: 50% 34%;
+      transform-style: preserve-3d;
+      overflow: visible;
     }
     .photobook-spread {
       position: relative;
@@ -3078,14 +3184,17 @@
       display: grid;
       grid-template-columns: 1fr 1fr;
       background:
-        radial-gradient(circle at 22% 25%, rgba(255, 251, 240, 0.8), transparent 60%),
-        radial-gradient(circle at 78% 75%, rgba(255, 251, 240, 0.8), transparent 60%),
-        linear-gradient(90deg, #f5ebd8 0%, #fbf5e8 46%, #dfd0b5 49.6%, #cbb899 50%, #e2d3b9 50.5%, #fbf5e8 54%, #f4ead6 100%);
+        radial-gradient(circle at 22% 25%, rgba(255, 251, 240, 0.82), transparent 60%),
+        radial-gradient(circle at 78% 75%, rgba(255, 251, 240, 0.82), transparent 60%),
+        linear-gradient(90deg, #f5ebd8 0%, #fbf5e8 46%, #dfd0b5 49.5%, #bfa988 50%, #e2d3b9 50.5%, #fbf5e8 54%, #f4ead6 100%);
       border-radius: 4px;
-      box-shadow: inset 0 0 24px rgba(112, 82, 46, 0.16);
-      overflow: hidden;
+      box-shadow: inset 0 0 24px rgba(112, 82, 46, 0.18);
+      perspective: 1060px;
+      perspective-origin: 50% 32%;
+      transform-style: preserve-3d;
+      overflow: visible;
     }
-    /* 中央真实装订书脊折痕与红丝带书签线 */
+    /* 中央真实装订书脊凹槽折痕与红丝带书签线 */
     .book-gutter-ribbon {
       position: absolute;
       top: 0;
@@ -3093,8 +3202,8 @@
       left: 50%;
       width: 2px;
       transform: translateX(-50%);
-      background: linear-gradient(180deg, #9e1b22, #c92d35 60%, rgba(158, 27, 34, 0.2));
-      box-shadow: 0 0 12px rgba(45, 24, 10, 0.45);
+      background: linear-gradient(180deg, #9e1b22, #c92d35 60%, rgba(158, 27, 34, 0.22));
+      box-shadow: 0 0 14px rgba(38, 18, 6, 0.52);
       z-index: 8;
       pointer-events: none;
     }
@@ -3111,9 +3220,46 @@
     }
     .book-page-side.left-page {
       padding-right: 24px;
+      border-radius: 4px 0 0 4px;
     }
     .book-page-side.right-page {
       padding-left: 24px;
+      border-radius: 0 4px 4px 0;
+    }
+    /* 底层书页在翻页/开书时的真实遮挡投射阴影 */
+    .page-cast-shadow {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0;
+      z-index: 15;
+    }
+    .left-page .page-cast-shadow {
+      background: linear-gradient(270deg, rgba(24, 12, 5, 0.46) 0%, rgba(24, 12, 5, 0.18) 55%, rgba(24, 12, 5, 0.04) 100%);
+    }
+    .right-page .page-cast-shadow {
+      background: linear-gradient(90deg, rgba(24, 12, 5, 0.48) 0%, rgba(24, 12, 5, 0.2) 55%, rgba(24, 12, 5, 0.04) 100%);
+    }
+    .page-cast-shadow.shadow-reveal {
+      animation: pageShadowReveal 0.68s cubic-bezier(0.30, 0.06, 0.22, 1) forwards;
+    }
+    .page-cast-shadow.shadow-cover {
+      animation: pageShadowCover 0.68s cubic-bezier(0.30, 0.06, 0.22, 1) forwards;
+    }
+    .photobook-casing.unfolding #rightPageShadow {
+      animation: pageShadowReveal 0.86s cubic-bezier(0.26, 0.08, 0.22, 1) forwards;
+    }
+    @keyframes pageShadowReveal {
+      0% { opacity: 0.95; }
+      45% { opacity: 0.52; }
+      85% { opacity: 0.1; }
+      100% { opacity: 0; }
+    }
+    @keyframes pageShadowCover {
+      0% { opacity: 0; }
+      42% { opacity: 0.08; }
+      88% { opacity: 0.72; }
+      100% { opacity: 0; }
     }
     /* 内页四角古典暗花细边线 */
     .book-page-side::before {
@@ -3296,49 +3442,141 @@
       font-size: 10px;
     }
 
-    /* 3D 真实书页翻转动画叶片层（绕中缝立体翻过） */
+    /* 双面承载真实照片的 3D 实体翻页纸张层（绕中缝真透视立体翻过，0 穿模） */
     .page-turn-overlay {
       position: absolute;
       top: 0;
       bottom: 0;
       width: 50%;
-      z-index: 22;
+      z-index: 25;
       pointer-events: none;
-      opacity: 0;
+      display: none;
       transform-style: preserve-3d;
-      background: linear-gradient(90deg, #efe2ca 0%, #fcf6ea 55%, #e2d2b5 100%);
-      box-shadow: -12px 0 28px rgba(32, 18, 8, 0.35);
+      will-change: transform;
     }
     .page-turn-overlay.turn-next {
+      display: block;
       left: 50%;
       transform-origin: left center;
-      animation: flipPageNext 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      animation: flipBookSheetNext 0.68s cubic-bezier(0.30, 0.06, 0.22, 1) forwards;
     }
     .page-turn-overlay.turn-prev {
+      display: block;
       left: 0;
       transform-origin: right center;
-      animation: flipPagePrev 0.56s cubic-bezier(0.32, 0.08, 0.24, 1) forwards;
+      animation: flipBookSheetPrev 0.68s cubic-bezier(0.30, 0.06, 0.22, 1) forwards;
     }
-    @keyframes flipPageNext {
-      0% { opacity: 1; transform: rotateY(0deg); background: linear-gradient(90deg, #dfd0b4, #fbf5e8); }
-      50% { opacity: 1; box-shadow: -24px 0 42px rgba(24, 12, 4, 0.45); }
-      100% { opacity: 0; transform: rotateY(-176deg); background: linear-gradient(90deg, #fbf5e8, #d8c7a8); }
+    @keyframes flipBookSheetNext {
+      0% {
+        transform: translate3d(0, 0, 2px) rotateY(0deg);
+      }
+      50% {
+        transform: translate3d(0, 0, 5px) rotateY(-90deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 2px) rotateY(-180deg);
+      }
     }
-    @keyframes flipPagePrev {
-      0% { opacity: 1; transform: rotateY(0deg); background: linear-gradient(270deg, #dfd0b4, #fbf5e8); }
-      50% { opacity: 1; box-shadow: 24px 0 42px rgba(24, 12, 4, 0.45); }
-      100% { opacity: 0; transform: rotateY(176deg); background: linear-gradient(270deg, #fbf5e8, #d8c7a8); }
+    @keyframes flipBookSheetPrev {
+      0% {
+        transform: translate3d(0, 0, 2px) rotateY(0deg);
+      }
+      50% {
+        transform: translate3d(0, 0, 5px) rotateY(90deg);
+      }
+      100% {
+        transform: translate3d(0, 0, 2px) rotateY(180deg);
+      }
+    }
+    .flip-sheet-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      overflow: hidden;
+    }
+    .flip-sheet-front {
+      transform: rotateY(0deg) translateZ(0.6px);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 251, 240, 0.85), transparent 65%),
+        linear-gradient(90deg, #eadbc2 0%, #fbf5e8 12%, #f4ead6 100%);
+      border-radius: 0 4px 4px 0;
+      box-shadow: -8px 10px 26px rgba(24, 12, 4, 0.32);
+    }
+    .page-turn-overlay.turn-prev .flip-sheet-front {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 251, 240, 0.85), transparent 65%),
+        linear-gradient(270deg, #eadbc2 0%, #fbf5e8 12%, #f4ead6 100%);
+      border-radius: 4px 0 0 4px;
+      box-shadow: 8px 10px 26px rgba(24, 12, 4, 0.32);
+    }
+    .flip-sheet-back {
+      transform: rotateY(180deg) translateZ(0.6px);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 251, 240, 0.85), transparent 65%),
+        linear-gradient(270deg, #eadbc2 0%, #fbf5e8 12%, #f5ebd8 100%);
+      border-radius: 4px 0 0 4px;
+      box-shadow: 8px 10px 26px rgba(24, 12, 4, 0.34);
+    }
+    .page-turn-overlay.turn-prev .flip-sheet-back {
+      background:
+        radial-gradient(circle at 50% 45%, rgba(255, 251, 240, 0.85), transparent 65%),
+        linear-gradient(90deg, #eadbc2 0%, #fbf5e8 12%, #f5ebd8 100%);
+      border-radius: 0 4px 4px 0;
+      box-shadow: -8px 10px 26px rgba(24, 12, 4, 0.34);
+    }
+    .flip-sheet-face > .book-page-side {
+      width: 100%;
+      height: 100%;
+    }
+    /* 纸页翻起弧面高光与中缝折影渐变层 */
+    .sheet-curl-shade {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 12;
+      opacity: 0;
+    }
+    .front-shade {
+      background: linear-gradient(90deg, rgba(38, 20, 8, 0.28) 0%, rgba(255, 250, 238, 0.36) 36%, rgba(30, 15, 6, 0.22) 100%);
+    }
+    .back-shade {
+      background: linear-gradient(270deg, rgba(38, 20, 8, 0.3) 0%, rgba(255, 250, 238, 0.32) 38%, rgba(30, 15, 6, 0.16) 100%);
+    }
+    .page-turn-overlay.turn-next .front-shade,
+    .page-turn-overlay.turn-prev .front-shade {
+      animation: curlFrontShade 0.68s ease forwards;
+    }
+    .page-turn-overlay.turn-next .back-shade,
+    .page-turn-overlay.turn-prev .back-shade {
+      animation: curlBackShade 0.68s ease forwards;
+    }
+    @keyframes curlFrontShade {
+      0% { opacity: 0; }
+      45% { opacity: 0.92; }
+      100% { opacity: 1; }
+    }
+    @keyframes curlBackShade {
+      0% { opacity: 1; }
+      52% { opacity: 0.88; }
+      100% { opacity: 0; }
     }
 
-    /* 照片簿底部翻书页码控制栏 */
+    /* 照片簿底部翻书页码控制栏（独立于实体硬壳书下方） */
     .photobook-bottom-nav {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 8px 0;
+      margin-top: 10px;
+      padding: 8px 16px;
+      border-radius: 12px;
+      background: rgba(34, 21, 15, 0.88);
+      border: 1px solid rgba(212, 175, 55, 0.38);
       color: #f3dfc0;
       font-family: var(--font-sans);
       font-size: 12.5px;
+      flex-shrink: 0;
+      z-index: 40;
     }
     .pb-turn-btn {
       padding: 6px 16px;
@@ -3834,7 +4072,34 @@
       .wish-name-input { width: 88px; font-size: 12.5px; padding: 7px 10px; }
       .wish-text-input { min-width: 140px; font-size: 13px; padding: 7px 12px; }
       .wish-send-btn { padding: 7px 14px; font-size: 12.5px; }
-      /* 手机端照片簿自动切换为精装单页模式 */
+      /* 手机端照片簿自动切换为精装单页模式（左侧装订真 3D 翻页） */
+      .photobook-desk-tilt {
+        transform: rotateX(2.5deg);
+      }
+      .photobook-casing.unfolding .photobook-leather-board {
+        clip-path: none;
+      }
+      .book-opening-cover {
+        left: 0;
+        width: 100%;
+        transform-origin: left center;
+      }
+      .opening-cover-front {
+        border-radius: 6px 12px 12px 6px;
+      }
+      /* 手机单页开书时，封皮背面作为纯净米色环衬内封底向左掀开，不重复显示第一页照片 */
+      #coverBackLeftSlots,
+      #coverBackPageNum {
+        visibility: hidden;
+      }
+      .photobook-casing.unfolding .book-opening-cover {
+        animation: coverUnfoldMobile3D 0.78s cubic-bezier(0.26, 0.08, 0.22, 1) forwards;
+      }
+      @keyframes coverUnfoldMobile3D {
+        0% { transform: translate3d(0, 0, 3px) rotateY(0deg); opacity: 1; }
+        72% { transform: translate3d(0, 0, 4px) rotateY(-112deg); opacity: 0.96; }
+        100% { transform: translate3d(0, 0, 2px) rotateY(-135deg); opacity: 0; }
+      }
       .photobook-spread {
         grid-template-columns: 1fr;
         background: linear-gradient(180deg, #fbf5e8 0%, #f3e6cf 100%);
@@ -3845,6 +4110,7 @@
       }
       .book-page-side.left-page {
         padding: 12px 12px 28px;
+        border-radius: 4px;
       }
       .page-turn-overlay {
         width: 100%;
@@ -3852,16 +4118,22 @@
       .page-turn-overlay.turn-next {
         left: 0;
         transform-origin: left center;
+        animation: flipSheetNextMobile 0.62s cubic-bezier(0.30, 0.06, 0.22, 1) forwards;
       }
       .page-turn-overlay.turn-prev {
         left: 0;
         transform-origin: left center;
-        animation: flipPagePrevMobile 0.52s cubic-bezier(0.24, 0.9, 0.32, 1) forwards;
+        animation: flipSheetPrevMobile 0.62s cubic-bezier(0.24, 0.88, 0.30, 1) forwards;
       }
-      @keyframes flipPagePrevMobile {
-        0% { opacity: 0.95; transform: rotateY(-155deg); background: linear-gradient(90deg, #d8c7a8, #fbf5e8); }
-        55% { opacity: 1; box-shadow: 18px 0 36px rgba(24, 12, 4, 0.38); }
-        100% { opacity: 0; transform: rotateY(0deg); background: linear-gradient(90deg, #dfd0b4, #fbf5e8); }
+      @keyframes flipSheetNextMobile {
+        0% { transform: translate3d(0, 0, 3px) rotateY(0deg); opacity: 1; }
+        74% { transform: translate3d(0, 0, 4px) rotateY(-108deg); opacity: 0.96; }
+        100% { transform: translate3d(0, 0, 2px) rotateY(-132deg); opacity: 0; }
+      }
+      @keyframes flipSheetPrevMobile {
+        0% { transform: translate3d(0, 0, 3px) rotateY(-124deg); opacity: 0.85; }
+        30% { opacity: 1; }
+        100% { transform: translate3d(0, 0, 2px) rotateY(0deg); opacity: 1; }
       }
       .newyear-scroll-banner {
         height: 40px;
@@ -4475,55 +4747,92 @@
        ================================================================ -->
   <div class="modal-backdrop" id="monthAlbumModal" aria-hidden="true">
     <section class="photobook-casing" id="photobookCasing" role="dialog" aria-modal="true" aria-labelledby="monthModalTitle">
-      <!-- 开书瞬间的 3D 掀封面动画层 -->
-      <div class="book-opening-cover" id="bookOpeningCover" aria-hidden="true">
-        <span id="bookOpeningCoverTitle">一月 · 拾光</span>
-      </div>
-
-      <!-- 顶部操控铭牌条 -->
+      <!-- 顶部操控铭牌条（含月份切换与分类筛选胶囊） -->
       <header class="photobook-toolbar">
-        <div class="pb-title-wrap">
-          <h3 class="pb-title-cn" id="monthModalTitle">一月 · 01 Jan</h3>
-          <span class="pb-subtitle-cn" id="monthModalSubtitle">岁初 · 拾光</span>
+        <div class="pb-toolbar-top">
+          <div class="pb-title-wrap">
+            <h3 class="pb-title-cn" id="monthModalTitle">一月 · 01 Jan</h3>
+            <span class="pb-subtitle-cn" id="monthModalSubtitle">岁初 · 拾光</span>
+          </div>
+          <div class="pb-toolbar-right">
+            <button class="pb-month-btn" id="btnPrevMonth" type="button">← 上一月</button>
+            <button class="pb-month-btn" id="btnNextMonth" type="button">下一月 →</button>
+            <button class="pb-close-btn" id="btnCloseMonthModal" type="button" aria-label="合上相册">×</button>
+          </div>
         </div>
-        <div class="pb-toolbar-right">
-          <button class="pb-month-btn" id="btnPrevMonth" type="button">← 上一月</button>
-          <button class="pb-month-btn" id="btnNextMonth" type="button">下一月 →</button>
-          <button class="pb-close-btn" id="btnCloseMonthModal" type="button" aria-label="合上相册">×</button>
-        </div>
-      </header>
-
-      <!-- 皮革硬壳封底 + 摊开双页棉纸照片簿 -->
-      <div class="photobook-leather-board">
         <div class="pb-filter-strip">
           <div class="filter-pills-bar" id="monthFilterBar"></div>
         </div>
+      </header>
 
-        <div class="photobook-spread-wrap" id="photobookSpreadWrap">
-          <div class="photobook-spread" id="photobookSpread">
-            <!-- 左页 -->
-            <div class="book-page-side left-page">
-              <div class="scrapbook-slots" id="bookLeftSlots"></div>
-              <span class="page-running-num" id="bookLeftPageNum">P.01</span>
+      <!-- 3D 实体精装相册桌面平摊舞台 -->
+      <div class="photobook-board-stage" id="photobookBoardStage">
+        <div class="photobook-desk-tilt">
+          <!-- 开书瞬间：双面 3D 硬壳封面绕中缝 180° 翻平并直接压入左书芯最底下成为左硬壳封底（零穿模） -->
+          <div class="book-opening-cover" id="bookOpeningCover" aria-hidden="true">
+            <div class="opening-cover-face opening-cover-front">
+              <div class="cover-gold-frame">
+                <span class="cover-kicker" id="bookOpeningCoverKicker">2026 MEMORY ALBUM</span>
+                <span class="cover-main-title" id="bookOpeningCoverTitle">一月 · 拾光</span>
+                <span class="cover-ornament">❖ 岁末拾光 · 典藏画集 ❖</span>
+              </div>
             </div>
-            <!-- 中缝装订折痕与红丝带 -->
-            <div class="book-gutter-ribbon" aria-hidden="true"></div>
-            <!-- 右页 -->
-            <div class="book-page-side right-page" id="bookRightSide">
-              <div class="scrapbook-slots" id="bookRightSlots"></div>
-              <span class="page-running-num" id="bookRightPageNum">P.02</span>
+            <div class="opening-cover-face opening-cover-back">
+              <div class="cover-back-block">
+                <div class="book-page-side left-page cover-back-page">
+                  <div class="scrapbook-slots" id="coverBackLeftSlots"></div>
+                  <span class="page-running-num" id="coverBackPageNum">P.01</span>
+                </div>
+              </div>
             </div>
-            <!-- 3D 翻页动画纸张层 -->
-            <div class="page-turn-overlay" id="pageTurnOverlay" aria-hidden="true"></div>
+          </div>
+
+          <!-- 皮革硬壳封底 + 摊开双页棉纸照片簿 -->
+          <div class="photobook-leather-board" id="photobookLeatherBoard">
+            <div class="photobook-spread-wrap" id="photobookSpreadWrap">
+              <div class="photobook-spread" id="photobookSpread">
+                <!-- 左页 -->
+                <div class="book-page-side left-page" id="bookLeftSide">
+                  <div class="scrapbook-slots" id="bookLeftSlots"></div>
+                  <span class="page-running-num" id="bookLeftPageNum">P.01</span>
+                  <div class="page-cast-shadow" id="leftPageShadow" aria-hidden="true"></div>
+                </div>
+                <!-- 中缝装订折痕与红丝带 -->
+                <div class="book-gutter-ribbon" aria-hidden="true"></div>
+                <!-- 右页 -->
+                <div class="book-page-side right-page" id="bookRightSide">
+                  <div class="scrapbook-slots" id="bookRightSlots"></div>
+                  <span class="page-running-num" id="bookRightPageNum">P.02</span>
+                  <div class="page-cast-shadow" id="rightPageShadow" aria-hidden="true"></div>
+                </div>
+                <!-- 双面承载真实照片的 3D 翻页活页层 -->
+                <div class="page-turn-overlay" id="pageTurnOverlay" aria-hidden="true">
+                  <div class="flip-sheet-face flip-sheet-front">
+                    <div class="book-page-side right-page" id="flipFrontPageSide">
+                      <div class="scrapbook-slots" id="flipFrontSlots"></div>
+                      <span class="page-running-num" id="flipFrontPageNum">P.02</span>
+                    </div>
+                    <div class="sheet-curl-shade front-shade"></div>
+                  </div>
+                  <div class="flip-sheet-face flip-sheet-back">
+                    <div class="book-page-side left-page" id="flipBackPageSide">
+                      <div class="scrapbook-slots" id="flipBackSlots"></div>
+                      <span class="page-running-num" id="flipBackPageNum">P.03</span>
+                    </div>
+                    <div class="sheet-curl-shade back-shade"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-
-        <footer class="photobook-bottom-nav">
-          <button class="pb-turn-btn" id="btnBookPrevPage" type="button">◀ 往前翻页</button>
-          <span class="pb-spread-indicator" id="bookSpreadIndicator">第 1 / 1 页</span>
-          <button class="pb-turn-btn" id="btnBookNextPage" type="button">往后翻页 ▶</button>
-        </footer>
       </div>
+
+      <footer class="photobook-bottom-nav">
+        <button class="pb-turn-btn" id="btnBookPrevPage" type="button">◀ 往前翻页</button>
+        <span class="pb-spread-indicator" id="bookSpreadIndicator">第 1 / 1 页</span>
+        <button class="pb-turn-btn" id="btnBookNextPage" type="button">往后翻页 ▶</button>
+      </footer>
     </section>
   </div>
 
@@ -6086,9 +6395,30 @@
       });
     }
 
+    let coverUnfoldTimer = null;
+    let bookTurnTimer = null;
+
+    function clearBookAnimTimers() {
+      if (coverUnfoldTimer) {
+        clearTimeout(coverUnfoldTimer);
+        coverUnfoldTimer = null;
+      }
+      if (bookTurnTimer) {
+        clearTimeout(bookTurnTimer);
+        bookTurnTimer = null;
+      }
+      state.bookTurning = false;
+      $("photobookCasing").classList.remove("unfolding");
+      $("pageTurnOverlay").classList.remove("turn-next", "turn-prev");
+      $("leftPageShadow").classList.remove("shadow-reveal", "shadow-cover");
+      $("rightPageShadow").classList.remove("shadow-reveal", "shadow-cover");
+    }
+
     function openMonthModal(monthIdx, triggerCoverAnim = true) {
       const months = state.manifest.months || [];
       if (!months.length) return;
+      clearBookAnimTimers();
+
       state.activeMonthIdx = (monthIdx + months.length) % months.length;
       state.activeFilter = "全部";
       state.bookSpreadIdx = 0;
@@ -6098,27 +6428,43 @@
       const spStyle = SPINE_STYLES[state.activeMonthIdx % SPINE_STYLES.length];
       const casing = $("photobookCasing");
       $("bookOpeningCover").style.setProperty("--opening-cover-bg", spStyle.bg);
+      $("bookOpeningCoverKicker").textContent = `2026 · ${(mObj.label || "").toUpperCase()}`;
       $("bookOpeningCoverTitle").textContent = `${mObj.title} · ${mObj.subtitle || "拾光"}`;
 
       rebuildMonthSpreads();
       renderMonthBookHeader();
       renderCurrentSpread();
 
+      // 将第一页左页真实照片同步植入 3D 硬壳封面的背面书页中，使其随硬壳封底一起 180° 翻平落定零跳变
+      const firstSpread = state.bookSpreads[0];
+      const filtered = state._activeFilteredPhotos || [];
+      if (firstSpread && !firstSpread.empty) {
+        fillPageSideDom($("coverBackLeftSlots"), firstSpread.left, mObj.title, filtered, false);
+        $("coverBackPageNum").textContent = firstSpread.mobileSingle ? "PAGE 01" : "P.01";
+      } else {
+        $("coverBackLeftSlots").className = "scrapbook-slots layout-single";
+        $("coverBackLeftSlots").innerHTML = `<div class="empty-album-state">🌙 暂无照片</div>`;
+        $("coverBackPageNum").textContent = "P.01";
+      }
+
       $("monthAlbumModal").classList.add("open");
       $("monthAlbumModal").setAttribute("aria-hidden", "false");
 
       if (triggerCoverAnim) {
-        casing.classList.remove("unfolding");
         void casing.offsetWidth;
         casing.classList.add("unfolding");
+        coverUnfoldTimer = setTimeout(() => {
+          casing.classList.remove("unfolding");
+          coverUnfoldTimer = null;
+        }, 890);
       }
     }
 
     function closeMonthModal() {
+      clearBookAnimTimers();
       state.monthModalOpen = false;
       $("monthAlbumModal").classList.remove("open");
       $("monthAlbumModal").setAttribute("aria-hidden", "true");
-      $("photobookCasing").classList.remove("unfolding");
     }
 
     /* 按照片真实宽高尺寸智能分页：整跨页严格最多 4 张（桌面左页 1~2 张 + 右页 1~2 张；手机单页 2~4 张） */
@@ -6232,6 +6578,7 @@
         btn.className = "filter-pill" + (state.activeFilter === cat ? " active" : "");
         btn.textContent = `${cat} (${cnt})`;
         btn.addEventListener("click", () => {
+          clearBookAnimTimers();
           state.activeFilter = cat;
           state.bookSpreadIdx = 0;
           rebuildMonthSpreads();
@@ -6242,7 +6589,7 @@
       });
     }
 
-    function fillPageSideDom(containerEl, unit, mTitle, filtered) {
+    function fillPageSideDom(containerEl, unit, mTitle, filtered, interactive = true) {
       containerEl.className = "scrapbook-slots " + (unit ? unit.layout : "layout-single");
       containerEl.innerHTML = "";
       if (!unit || !unit.items || !unit.items.length) {
@@ -6250,6 +6597,7 @@
         return;
       }
       const tilts = ["-1.3deg", "1.2deg", "0.9deg", "-1.1deg"];
+      const loadAttr = interactive ? 'loading="lazy"' : 'loading="eager"';
       unit.items.forEach((entry, k) => {
         const p = entry.photo;
         const shape = classifyPhotoShape(p);
@@ -6265,7 +6613,7 @@
             <span class="photo-corner bl"></span>
             <span class="photo-corner br"></span>
             <div class="mounted-img-box">
-              <img src="${resolveAssetUrl(p.src)}" alt="${mTitle} 记忆照片" loading="lazy" decoding="async" />
+              <img src="${resolveAssetUrl(p.src)}" alt="${mTitle} 记忆照片" ${loadAttr} decoding="async" />
               ${tallBadge}
             </div>
             <div class="mounted-handnote">
@@ -6274,11 +6622,33 @@
             </div>
           </div>
         `;
-        itemEl.addEventListener("click", () => {
-          openLightbox(filtered, entry.idx, mTitle, itemEl.querySelector(".mounted-frame"));
-        });
+        if (interactive) {
+          itemEl.addEventListener("click", () => {
+            openLightbox(filtered, entry.idx, mTitle, itemEl.querySelector(".mounted-frame"));
+          });
+        }
         containerEl.appendChild(itemEl);
       });
+    }
+
+    function formatSpreadPageNum(spreadIdx, isRight, isMobile) {
+      if (isMobile) return `PAGE ${String(spreadIdx + 1).padStart(2, "0")}`;
+      const num = spreadIdx * 2 + (isRight ? 2 : 1);
+      return `P.${String(num).padStart(2, "0")}`;
+    }
+
+    function renderSpreadSideContent(slotsEl, numEl, spreadObj, side, spreadIdx, mTitle, filtered, interactive = true) {
+      if (!spreadObj || spreadObj.empty) {
+        slotsEl.className = "scrapbook-slots layout-single";
+        slotsEl.innerHTML = side === "left"
+          ? `<div class="empty-album-state">🌙 当前分类「${state.activeFilter}」下暂无照片</div>`
+          : `<div class="empty-album-state" style="opacity:0.45">切换上方其他分类胶囊看看吧～</div>`;
+      } else {
+        fillPageSideDom(slotsEl, side === "left" ? spreadObj.left : spreadObj.right, mTitle, filtered, interactive);
+      }
+      if (numEl) {
+        numEl.textContent = formatSpreadPageNum(spreadIdx, side === "right", Boolean(spreadObj && spreadObj.mobileSingle));
+      }
     }
 
     function renderCurrentSpread() {
@@ -6289,27 +6659,10 @@
       const cur = spreads[state.bookSpreadIdx] || { empty: true };
       const filtered = state._activeFilteredPhotos || [];
 
-      const leftSlots = $("bookLeftSlots");
-      const rightSlots = $("bookRightSlots");
-
-      if (cur.empty) {
-        leftSlots.className = "scrapbook-slots layout-single";
-        leftSlots.innerHTML = `<div class="empty-album-state">🌙 当前分类「${state.activeFilter}」下暂无照片</div>`;
-        rightSlots.className = "scrapbook-slots layout-single";
-        rightSlots.innerHTML = `<div class="empty-album-state" style="opacity:0.45">切换上方其他分类胶囊看看吧～</div>`;
-      } else {
-        fillPageSideDom(leftSlots, cur.left, mObj.title, filtered);
-        if (!cur.mobileSingle) {
-          fillPageSideDom(rightSlots, cur.right, mObj.title, filtered);
-        }
+      renderSpreadSideContent($("bookLeftSlots"), $("bookLeftPageNum"), cur, "left", state.bookSpreadIdx, mObj.title, filtered, true);
+      if (!cur.mobileSingle) {
+        renderSpreadSideContent($("bookRightSlots"), $("bookRightPageNum"), cur, "right", state.bookSpreadIdx, mObj.title, filtered, true);
       }
-
-      const pLeft = state.bookSpreadIdx * 2 + 1;
-      const pRight = pLeft + 1;
-      $("bookLeftPageNum").textContent = cur.mobileSingle
-        ? `PAGE ${String(state.bookSpreadIdx + 1).padStart(2, "0")}`
-        : `P.${String(pLeft).padStart(2, "0")}`;
-      $("bookRightPageNum").textContent = `P.${String(pRight).padStart(2, "0")}`;
 
       $("bookSpreadIndicator").textContent = `第 ${state.bookSpreadIdx + 1} / ${spreads.length} 页 · 共 ${filtered.length} 帧`;
       $("btnBookPrevPage").disabled = state.bookSpreadIdx <= 0;
@@ -6318,24 +6671,98 @@
 
     function turnBookSpread(delta) {
       if (state.bookTurning) return;
-      const nextIdx = state.bookSpreadIdx + delta;
-      if (nextIdx < 0 || nextIdx >= state.bookSpreads.length) return;
+      const curIdx = state.bookSpreadIdx;
+      const nextIdx = curIdx + delta;
+      const spreads = state.bookSpreads;
+      if (nextIdx < 0 || nextIdx >= spreads.length) return;
+
+      // 若开书动画尚未结束，先立即收尾交接再开始翻页
+      if (coverUnfoldTimer) {
+        clearTimeout(coverUnfoldTimer);
+        coverUnfoldTimer = null;
+        $("photobookCasing").classList.remove("unfolding");
+      }
+
+      const months = state.manifest.months || [];
+      const mObj = months[state.activeMonthIdx];
+      if (!mObj) return;
+      const filtered = state._activeFilteredPhotos || [];
+      const curSpread = spreads[curIdx];
+      const nextSpread = spreads[nextIdx];
+      const isMobile = Boolean((curSpread && curSpread.mobileSingle) || window.innerWidth <= 820);
 
       state.bookTurning = true;
       const leaf = $("pageTurnOverlay");
+      const frontSideEl = $("flipFrontPageSide");
+      const backSideEl = $("flipBackPageSide");
+      const leftShadow = $("leftPageShadow");
+      const rightShadow = $("rightPageShadow");
+
       leaf.classList.remove("turn-next", "turn-prev");
+      leftShadow.classList.remove("shadow-reveal", "shadow-cover");
+      rightShadow.classList.remove("shadow-reveal", "shadow-cover");
+
+      if (isMobile) {
+        // 手机端单页书脊在左：真带照片单页掀起 / 合回
+        frontSideEl.className = "book-page-side left-page";
+        backSideEl.className = "book-page-side left-page";
+        $("flipBackSlots").className = "scrapbook-slots layout-single";
+        $("flipBackSlots").innerHTML = "";
+        $("flipBackPageNum").textContent = "";
+
+        if (delta > 0) {
+          // 往后翻：活页正面装旧页照片向左掀开，底层立刻就位新页并褪去遮挡阴影
+          renderSpreadSideContent($("flipFrontSlots"), $("flipFrontPageNum"), curSpread, "left", curIdx, mObj.title, filtered, false);
+          renderSpreadSideContent($("bookLeftSlots"), $("bookLeftPageNum"), nextSpread, "left", nextIdx, mObj.title, filtered, true);
+          leftShadow.classList.add("shadow-reveal");
+        } else {
+          // 往前翻：底层保留旧页并渐暗，活页正面装上一页照片从左向右合回平铺
+          renderSpreadSideContent($("flipFrontSlots"), $("flipFrontPageNum"), nextSpread, "left", nextIdx, mObj.title, filtered, false);
+          leftShadow.classList.add("shadow-cover");
+        }
+      } else if (delta > 0) {
+        // 桌面双页往后翻：
+        // - 左底层保持旧左页（后半程叠上落影）
+        // - 右底层立刻换成新右页（随活页掀起褪去遮挡阴影）
+        // - 3D 活页正面 = 旧右页照片；3D 活页背面 = 新左页照片，绕中缝 180° 平铺落到左侧！
+        frontSideEl.className = "book-page-side right-page";
+        backSideEl.className = "book-page-side left-page";
+        renderSpreadSideContent($("flipFrontSlots"), $("flipFrontPageNum"), curSpread, "right", curIdx, mObj.title, filtered, false);
+        renderSpreadSideContent($("flipBackSlots"), $("flipBackPageNum"), nextSpread, "left", nextIdx, mObj.title, filtered, false);
+        renderSpreadSideContent($("bookRightSlots"), $("bookRightPageNum"), nextSpread, "right", nextIdx, mObj.title, filtered, true);
+        rightShadow.classList.add("shadow-reveal");
+        leftShadow.classList.add("shadow-cover");
+      } else {
+        // 桌面双页往前翻：
+        // - 右底层保持旧右页（后半程叠上落影）
+        // - 左底层立刻换成新左页（随活页掀起褪去遮挡阴影）
+        // - 3D 活页正面 = 旧左页照片；3D 活页背面 = 新右页照片，绕中缝 +180° 平铺落到右侧！
+        frontSideEl.className = "book-page-side left-page";
+        backSideEl.className = "book-page-side right-page";
+        renderSpreadSideContent($("flipFrontSlots"), $("flipFrontPageNum"), curSpread, "left", curIdx, mObj.title, filtered, false);
+        renderSpreadSideContent($("flipBackSlots"), $("flipBackPageNum"), nextSpread, "right", nextIdx, mObj.title, filtered, false);
+        renderSpreadSideContent($("bookLeftSlots"), $("bookLeftPageNum"), nextSpread, "left", nextIdx, mObj.title, filtered, true);
+        leftShadow.classList.add("shadow-reveal");
+        rightShadow.classList.add("shadow-cover");
+      }
+
+      state.bookSpreadIdx = nextIdx;
+      $("bookSpreadIndicator").textContent = `第 ${nextIdx + 1} / ${spreads.length} 页 · 共 ${filtered.length} 帧`;
+      $("btnBookPrevPage").disabled = nextIdx <= 0;
+      $("btnBookNextPage").disabled = nextIdx >= spreads.length - 1;
+
       void leaf.offsetWidth;
       leaf.classList.add(delta > 0 ? "turn-next" : "turn-prev");
 
-      setTimeout(() => {
-        state.bookSpreadIdx = nextIdx;
-        renderCurrentSpread();
-      }, 220);
-
-      setTimeout(() => {
+      const animMs = isMobile ? 635 : 695;
+      bookTurnTimer = setTimeout(() => {
+        bookTurnTimer = null;
         leaf.classList.remove("turn-next", "turn-prev");
+        leftShadow.classList.remove("shadow-reveal", "shadow-cover");
+        rightShadow.classList.remove("shadow-reveal", "shadow-cover");
         state.bookTurning = false;
-      }, 570);
+        renderCurrentSpread();
+      }, animMs);
     }
 
     $("btnBookPrevPage").addEventListener("click", () => turnBookSpread(-1));
